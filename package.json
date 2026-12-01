@@ -1,0 +1,19 @@
+{
+  "name": "stokes-aftermarket",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js",
+    "db:seed": "node db/seed.js",
+    "vehicles:import": "node scripts/build-vehicle-fitment-json.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "bootstrap": "^5.3.9",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1",
+    "xlsx": "^0.18.5"
+  }
+}

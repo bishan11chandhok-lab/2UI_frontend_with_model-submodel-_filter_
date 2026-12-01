@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Admin Dashboard | Stokes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #f3f5f8;
+      color: #191919;
+    }
+    .topbar {
+      background: #191919;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 3px solid #C8102E;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .topbar-brand {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .db-pill {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #2b303a;
+      color: #a7f3d0;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+    .btn-red { background: #C8102E; color: #fff; }
+    .btn-red:hover { background: #a50d25; }
+    .btn-outline { background: transparent; color: #fff; border-color: rgba(255,255,255,0.28); }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); }
+    .btn-dark { background: #191919; color: #fff; }
+    .btn-danger-sm { background: #fee2e2; color: #b91c1c; padding: 5px 10px; font-size: 12px; }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 6px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border-left: 4px solid #C8102E;
+    }
+    .stat-label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .stat-val { font-size: 28px; font-weight: 800; margin-top: 4px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid #d5dbe3;
+      background: #fff;
+      color: #334155;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #C8102E;
+      color: #fff;
+      border-color: #C8102E;
+    }
+
+    .panel {
+      display: none;
+      background: #fff;
+      border-radius: 6px;
+      padding: 22px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .panel.active { display: block; }
+    .panel h2 { margin: 0 0 16px; font-size: 20px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .form-grid .span-2 { grid-column: span 2; }
+    .form-grid .span-4 { grid-column: 1 / -1; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #475569;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .status-select {
+      padding: 5px 8px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #191919;
+      color: #fff;
+      padding: 12px 18px;
+      border-left: 4px solid #C8102E;
+      border-radius: 4px;
+      font-size: 13.5px;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid .span-2 { grid-column: span 2; }
+    }
+    @media (max-width: 560px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .span-2 { grid-column: span 1; }
+      .topbar { padding: 12px 14px; }
+      .panel { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-brand">Stokes Admin</span>
+      <span class="db-pill" id="db-mode-pill">Checking DB...</span>
+    </div>
+    <div class="topbar-right">
+      <span id="admin-user-label" style="font-size:13px;opacity:0.85;"></span>
+      <a href="index.html" class="btn btn-outline" id="view-website-link">View Website</a>
+      <button type="button" class="btn btn-red" id="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Catalog Parts</div>
+        <div class="stat-val" id="stat-parts">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">B2B Inquiries</div>
+        <div class="stat-val" id="stat-inquiries">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Newsletter Subscribers</div>
+        <div class="stat-val" id="stat-subs">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Translator Languages</div>
+        <div class="stat-val">5 (EN/DE/FR/ES/AR)</div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="parts">Parts Inventory</button>
+      <button type="button" class="tab-btn" data-tab="inquiries">Customer Inquiries</button>
+      <button type="button" class="tab-btn" data-tab="subscribers">Newsletter Subscribers</button>
+      <button type="button" class="tab-btn" data-tab="translations">5-Language Overrides</button>
+    </div>
+
+    <!-- Parts Panel -->
+    <section class="panel active" id="panel-parts">
+      <h2>Manage Automotive Spare Parts</h2>
+      <form class="form-grid" id="add-part-form">
+        <input type="text" id="p-sku" placeholder="SKU (e.g. STK-BR-9001)" required>
+        <input type="text" id="p-oem" placeholder="OEM Number (e.g. 8K0615301)" required>
+        <input type="text" id="p-name" placeholder="Part Name" required>
+        <select id="p-category" required>
+          <option value="Steering & Suspension">Steering &amp; Suspension</option>
+          <option value="Shock Absorbers">Shock Absorbers</option>
+          <option value="Filtration Systems">Filtration Systems</option>
+          <option value="Air Suspension (Airmatic)">Air Suspension (Airmatic)</option>
+          <option value="Braking Systems">Braking Systems</option>
+          <option value="Engine Components">Engine Components</option>
+          <option value="Electrical Components">Electrical Components</option>
+        </select>
+        <input type="text" id="p-make" placeholder="Vehicle Make (e.g. BMW)">
+        <input type="text" id="p-model" placeholder="Vehicle Model (e.g. 3 Series)">
+        <input type="text" id="p-year" placeholder="Years (e.g. 2012-2019)">
+        <input type="number" id="p-stock" placeholder="Stock Qty" value="50" min="0">
+        <input type="text" id="p-desc" class="span-2" placeholder="Technical description...">
+        <button type="submit" class="btn btn-red span-2">+ Add Part to Database</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>OEM No.</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Fitment</th>
+              <th>Stock</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="parts-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Inquiries Panel -->
+    <section class="panel" id="panel-inquiries">
+      <h2>B2B &amp; Customer Inquiries</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email / Company</th>
+              <th>Type</th>
+              <th>Message</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="inquiries-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Subscribers Panel -->
+    <section class="panel" id="panel-subscribers">
+      <h2>Newsletter Subscribers</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Email</th>
+              <th>Preferred Language</th>
+              <th>Subscribed At</th>
+            </tr>
+          </thead>
+          <tbody id="subs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Translations Panel -->
+    <section class="panel" id="panel-translations">
+      <h2>Custom Translation Overrides (5 Languages Only)</h2>
+      <form class="form-grid" id="add-translation-form">
+        <select id="t-lang" required>
+          <option value="EN">English (EN)</option>
+          <option value="DE">Deutsch (DE)</option>
+          <option value="FR">Français (FR)</option>
+          <option value="ES">Español (ES)</option>
+          <option value="AR">العربية (AR)</option>
+        </select>
+        <input type="text" id="t-key" placeholder="Translation Key (e.g. hero.title)" required>
+        <input type="text" id="t-val" class="span-2" placeholder="Translated text..." required>
+        <button type="submit" class="btn btn-dark span-4">Save Translation Override</button>
+      </form>
+      <p style="font-size:13px;color:#64748b;margin:0;">Overrides saved here are stored in PostgreSQL (or local fallback) and merged dynamically with the 5-language translator on all pages.</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var token = localStorage.getItem('stokes_admin_token');
+      var viewSiteLink = document.getElementById('view-website-link');
+      if (viewSiteLink && window.location.port === '3001') {
+        viewSiteLink.href = window.location.protocol + '//' + window.location.hostname + ':3000/index.html';
+      }
+      if (!token) {
+        window.location.href = 'admin-login.html';
+        return;
+      }
+
+      function toast(msg) {
+        var old = document.getElementById('admin-toast');
+        if (old) old.remove();
+        var el = document.createElement('div');
+        el.id = 'admin-toast';
+        el.className = 'toast';
+        el.textContent = msg;
+        document.body.appendChild(el);
+        setTimeout(function () { el.remove(); }, 3200);
+      }
+
+      async function api(url, opts) {
+        opts = opts || {};
+        opts.headers = Object.assign({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, opts.headers || {});
+        var res = await fetch(url, opts);
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem('stokes_admin_token');
+          window.location.href = 'admin-login.html';
+          throw new Error('Session expired');
+        }
+        var data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+        return data;
+      }
+
+      document.getElementById('logout-btn').addEventListener('click', function () {
+        localStorage.removeItem('stokes_admin_token');
+        localStorage.removeItem('stokes_admin_user');
+        window.location.href = 'admin-login.html';
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById('panel-' + btn.getAttribute('data-tab')).classList.add('active');
+        });
+      });
+
+      async function loadAll() {
+        try {
+          var me = await api('/api/auth/me');
+          document.getElementById('admin-user-label').textContent = me.admin.email;
+
+          var healthRes = await fetch('/api/health');
+          var health = await healthRes.json();
+          document.getElementById('db-mode-pill').textContent = 'DB: ' + health.dbMode;
+
+          var partsData = await api('/api/parts');
+          var inqData = await api('/api/inquiries');
+          var subsData = await api('/api/newsletter');
+
+          renderParts(partsData.parts || []);
+          renderInquiries(inqData.inquiries || []);
+          renderSubs(subsData.subscribers || []);
+        } catch (err) {
+          toast(err.message);
+        }
+      }
+
+      function renderParts(parts) {
+        document.getElementById('stat-parts').textContent = parts.length;
+        var tbody = document.getElementById('parts-tbody');
+        tbody.innerHTML = '';
+        parts.forEach(function (p) {
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong>' + esc(p.sku) + '</strong></td>' +
+            '<td>' + esc(p.oem_number) + '</td>' +
+            '<td>' + esc(p.name) + '</td>' +
+            '<td>' + esc(p.category) + '</td>' +
+            '<td>' + esc([p.vehicle_make, p.vehicle_model, p.year_range].filter(Boolean).join(' · ')) + '</td>' +
+            '<td>' + esc(p.stock_qty) + '</td>' +
+            '<td><button type="button" class="btn btn-danger-sm" data-del="' + p.id + '">Delete</button></td>';
+          tbody.appendChild(tr);
+        });
+        tbody.querySelectorAll('button[data-del]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            await api('/api/parts/' + btn.getAttribute('data-del'), { method: 'DELETE' });
+            toast('Part deleted');
+            loadAll();
+          });
+        });
+      }
+
+      function renderInquiries(items) {
+        document.getElementById('stat-inquiries').textContent = items.length;
+        var tbody = document.getElementById('inquiries-tbody');
+        tbody.innerHTML = '';
+        items.forEach(function (item) {
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong>' + esc(item.name) + '</strong></td>' +
+            '<td>' + esc(item.email) + (item.company ? '<br><small>' + esc(item.company) + '</small>' : '') + '</td>' +
+            '<td>' + esc(item.inquiry_type) + '</td>' +
+            '<td>' + esc(item.message) + '</td>' +
+            '<td><select class="status-select" data-id="' + item.id + '">' +
+              '<option value="new"' + (item.status === 'new' ? ' selected' : '') + '>New</option>' +
+              '<option value="in_progress"' + (item.status === 'in_progress' ? ' selected' : '') + '>In Progress</option>' +
+              '<option value="resolved"' + (item.status === 'resolved' ? ' selected' : '') + '>Resolved</option>' +
+            '</select></td>';
+          tbody.appendChild(tr);
+        });
+        tbody.querySelectorAll('select.status-select').forEach(function (sel) {
+          sel.addEventListener('change', async function () {
+            await api('/api/inquiries/' + sel.getAttribute('data-id'), {
+              method: 'PATCH',
+              body: JSON.stringify({ status: sel.value })
+            });
+            toast('Inquiry status updated');
+          });
+        });
+      }
+
+      function renderSubs(subs) {
+        document.getElementById('stat-subs').textContent = subs.length;
+        var tbody = document.getElementById('subs-tbody');
+        tbody.innerHTML = '';
+        subs.forEach(function (s) {
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + esc(s.id) + '</td>' +
+            '<td>' + esc(s.email) + '</td>' +
+            '<td>' + esc(s.language) + '</td>' +
+            '<td>' + esc(new Date(s.created_at).toLocaleString()) + '</td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('add-part-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        try {
+          await api('/api/parts', {
+            method: 'POST',
+            body: JSON.stringify({
+              sku: document.getElementById('p-sku').value,
+              oem_number: document.getElementById('p-oem').value,
+              name: document.getElementById('p-name').value,
+              category: document.getElementById('p-category').value,
+              vehicle_make: document.getElementById('p-make').value,
+              vehicle_model: document.getElementById('p-model').value,
+              year_range: document.getElementById('p-year').value,
+              stock_qty: document.getElementById('p-stock').value,
+              description: document.getElementById('p-desc').value
+            })
+          });
+          e.target.reset();
+          toast('Part added to database');
+          loadAll();
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+
+      document.getElementById('add-translation-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        try {
+          await api('/api/translations', {
+            method: 'PUT',
+            body: JSON.stringify({
+              lang: document.getElementById('t-lang').value,
+              key: document.getElementById('t-key').value,
+              value: document.getElementById('t-val').value
+            })
+          });
+          e.target.reset();
+          toast('Translation override saved');
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      loadAll();
+    })();
+  </script>
+</body>
+</html>
